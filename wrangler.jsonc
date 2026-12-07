@@ -10,9 +10,7 @@
     "binding": "ASSETS",
     // seul /api/* exécute le Worker ; le reste est servi directement (requêtes statiques gratuites)
     "run_worker_first": ["/api/*"],
-    "not_found_handling": "404-page",
-    // URL identiques à Netlify : /sources.html servi tel quel, sans redirection
-    "html_handling": "none"
+    "not_found_handling": "404-page"
   },
   // cache : namespace KV créé automatiquement au premier déploiement, puis réutilisé
   "kv_namespaces": [{ "binding": "CACHE" }],

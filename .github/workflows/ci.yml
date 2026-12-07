@@ -22,3 +22,5 @@ jobs:
       - run: npm run check
       # empaquetage et configuration Cloudflare valides (sans déployer, sans identifiants)
       - run: npx wrangler deploy --dry-run --outdir dist
+      # le Worker démarré dans le runtime Cloudflare sert bien les pages et valide l'API
+      - run: npm run smoke
