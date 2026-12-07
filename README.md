@@ -49,15 +49,6 @@ Le proxy :
 - limite le nombre de requêtes (30 par minute et par IP) ;
 - refuse toute entrée qui n'est pas une IP publique valide.
 
-## Déploiement (Vercel, offre Hobby gratuite)
-
-**Add New → Project** → importer `J-Dudek/ip-check`, framework « Other » : tout le reste (installation, dossier `public`, durée de la fonction, en-têtes de sécurité) est dans `vercel.json`. Chaque push sur `main` redéploie.
-
-Domaine personnalisé : **Settings → Domains** → `checkip.byj6n.fr`, puis créer chez le registrar le CNAME indiqué par Vercel. Pas besoin de déplacer le DNS ; le certificat HTTPS est automatique.
-
-Le cache utilise le Runtime Cache Vercel (facturé à l'usage, partagé entre projets sur Hobby) : `IP_CHECK_RUNTIME_CACHE=off` le désactive.
-
-En local : `npm run dev` (`vercel dev`, projet relié à Vercel).
 
 ### Variables d'environnement (toutes optionnelles)
 
