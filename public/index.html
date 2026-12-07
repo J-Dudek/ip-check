@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IP Check — tout sur une IP</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2713%27 cy=%2713%27 r=%279%27 fill=%27none%27 stroke=%27%2306222e%27 stroke-width=%274%27/%3E%3Cpath d=%27M20 20l8 8%27 stroke=%27%23ff2e7e%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <h1>IP <b>Check</b> — tout ce qu'on peut savoir d'une IP</h1>
+  <p>Colle une adresse IPv4, IPv6 ou un nom de domaine. La page interroge jusqu'à 17 sources en parallèle (via le proxy serveur s'il est déployé) et assemble le résultat en un seul JSON.</p>
+  <form id="f">
+    <input id="q" autocomplete="off" spellcheck="false" placeholder="8.8.8.8, 2a00:1450:4007::, example.com" aria-label="Adresse IP ou domaine">
+    <button class="btn" id="go" type="submit">Analyser</button>
+    <button class="btn alt" id="me" type="button">Mon IP</button>
+  </form>
+  <div class="hint">Exemples : <button data-ex="8.8.8.8">8.8.8.8</button><button data-ex="1.1.1.1">1.1.1.1</button><button data-ex="2001:4860:4860::8888">2001:4860:4860::8888</button><button data-ex="192.168.1.10">192.168.1.10</button></div>
+  <details class="opts"><summary>Réglages du proxy</summary>
+    <div class="row"><label for="tok">Jeton d'accès</label><input id="tok" type="password" autocomplete="off" placeholder="si ACCESS_TOKEN est défini côté serveur"></div>
+    <label class="chk"><input id="nc" type="checkbox"> Ignorer le cache (forcer de nouvelles requêtes)</label>
+  </details>
+  <p class="mode" id="mode"></p>
+</header>
+
+<main class="main">
+  <section>
+    <div class="card">
+      <h2>Résumé</h2>
+      <div id="sum"><p class="empty">Lance une analyse pour voir le résumé ici.</p></div>
+      <ul class="src" id="srcs"></ul>
+    </div>
+  </section>
+  <section class="card">
+    <div class="jhead"><h2>JSON complet</h2><div><button class="btn alt" id="cp" type="button">Copier</button><button class="btn" id="dl" type="button">Télécharger</button></div></div>
+    <pre id="out">{ }</pre>
+  </section>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,78 @@
+# IP Check
+
+Colle une adresse IPv4, IPv6 ou un nom de domaine et obtiens tout ce qu'on peut savoir sur cette IP, au format JSON.
+
+- **Analyse locale** : version, formes compressée et développée, écriture en entier, en hexadécimal et en binaire, nom PTR, plages spéciales (RFC 1918, CGNAT, loopback, ULA, documentation…).
+- **Réseau et localisation** : pays, ville, coordonnées, fuseau horaire, FAI, ASN, préfixe annoncé, whois RDAP, reverse DNS, contact abuse.
+- **Exposition et réputation** : ports ouverts et CVE (Shodan InternetDB), sortie Tor, VPN et proxy, hébergeur, listes noires anti-spam, AbuseIPDB, GreyNoise, VirusTotal, IPQualityScore.
+
+Les adresses privées ou réservées ne déclenchent aucune requête.
+
+## Fonctionnement
+
+```
+public/                 page statique (HTML, CSS, JS, sans dépendance)
+netlify/functions/ip.mts  proxy /api/ip : interroge les 17 sources côté serveur
+test/                   tests (node:test)
+```
+
+La page appelle d'abord `/api/ip?ip=…`. Si le proxy n'est pas disponible (par exemple si la page est hébergée seule), elle interroge directement depuis le navigateur les sources gratuites qui le permettent.
+
+Le proxy :
+- garde les clés d'API côté serveur ;
+- met les résultats en cache dans Netlify Blobs (6 h par défaut) ;
+- limite le nombre de requêtes (30 par minute et par IP) ;
+- refuse toute entrée qui n'est pas une IP publique valide.
+
+## Déploiement
+
+Sur Netlify, en reliant ce dépôt (aucune commande de build), ou en local :
+
+```sh
+npm install
+npx netlify deploy --prod
+```
+
+### Variables d'environnement (toutes optionnelles)
+
+À définir dans Netlify, avec le scope **Functions**. Voir `.env.example`.
+
+| Variable | Rôle |
+|---|---|
+| `ACCESS_TOKEN` | Protège `/api/ip` : il faut alors l'envoyer dans l'en-tête `x-access-token` (champ « Réglages du proxy » sur la page) |
+| `CACHE_TTL_HOURS` | Durée du cache (6 par défaut) |
+| `ABUSEIPDB_KEY`, `VIRUSTOTAL_KEY`, `IPQS_KEY` | Activent ces sources |
+| `PROXYCHECK_KEY`, `IPINFO_TOKEN`, `GREYNOISE_KEY` | Augmentent les quotas de sources qui fonctionnent déjà sans clé |
+
+Une source dont la clé manque apparaît comme `skipped` dans le JSON.
+
+## API
+
+```
+GET /api/ip?ip=8.8.8.8
+GET /api/ip?ip=2001:4860:4860::8888&nocache=1
+```
+
+| Code | Signification |
+|---|---|
+| 200 | `{ ip, version, generated_at, duration_ms, cache, sources: { <source>: { ok, ms, data \| error \| skipped } } }` |
+| 400 | Entrée invalide |
+| 401 | Jeton manquant ou incorrect |
+| 422 | IP non routable |
+| 429 | Limite de requêtes atteinte |
+
+## Sécurité
+
+- **Pas de SSRF** : seules les IP validées par `net.isIP` et hors plages privées ou réservées sont acceptées (y compris `::ffff:127.0.0.1` et `169.254.169.254`), et les URL appelées sont fixes.
+- **Aucune fuite de clé** : le jeton ipinfo passe en en-tête, les erreurs renvoyées sont génériques et ne contiennent jamais d'URL.
+- **Jeton d'accès** : comparé en temps constant, accepté uniquement en en-tête, gardé côté navigateur en `sessionStorage`.
+- **Page statique** : CSP stricte (`script-src 'self'`, aucun script ni style inline, aucune ressource tierce), `frame-ancestors 'none'`, HSTS, `nosniff`, `no-referrer`.
+- **Données externes** : toujours échappées avant affichage.
+
+À noter : ip-api.com n'est accessible qu'en HTTP dans son offre gratuite. Le proxy l'appelle donc en clair. Ses données sont traitées comme non fiables, au même titre que celles des autres sources.
+
+## Tests
+
+```sh
+npm run check   # typage strict + tests
+```
