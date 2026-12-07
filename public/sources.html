@@ -43,10 +43,10 @@
     <h2>Ce qui est envoyé</h2>
     <ul>
       <li>Seulement l'adresse analysée, à chaque service ci-dessous. Ces services voient donc quelles IP tu consultes.</li>
-      <li>En mode proxy, c'est le serveur Netlify qui appelle les services : ils voient son adresse, pas la tienne.</li>
+      <li>En mode proxy, c'est le serveur (Cloudflare ou Netlify) qui appelle les services : ils voient son adresse, pas la tienne.</li>
       <li>En mode navigateur, c'est ton navigateur qui les appelle directement.</li>
       <li>La liste Tor est téléchargée en entier puis comparée sur le serveur : l'IP n'est pas envoyée au projet Tor.</li>
-      <li>Les clés d'API sont dans les variables d'environnement Netlify et ne sont jamais renvoyées à la page.</li>
+      <li>Les clés d'API sont dans les variables secrètes de l'hébergeur et ne sont jamais renvoyées à la page.</li>
     </ul>
   </section>
 

@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { SOURCES, GROUPS } from "../public/sources-data.js"
 
-const fn = readFileSync(new URL("../netlify/functions/ip.mts", import.meta.url), "utf8")
+const fn = readFileSync(new URL("../src/core.ts", import.meta.url), "utf8")
 const app = readFileSync(new URL("../public/app.js", import.meta.url), "utf8")
 const block = (src, start, end) => src.slice(src.indexOf(start), src.indexOf(end, src.indexOf(start)))
 

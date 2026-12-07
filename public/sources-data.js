@@ -45,7 +45,7 @@ export const SOURCES = [
   },
   {
     name: 'reverse_dns', group: 'registry', doc: 'https://developers.google.com/speed/public-dns/docs/doh/json',
-    calls: ['proxy : résolution PTR native du serveur (node:dns reverse)', 'navigateur : GET https://dns.google/resolve?name={ptr}&type=PTR'],
+    calls: ['GET https://dns.google/resolve?name={ptr}&type=PTR'],
     gets: 'Nom(s) d\'hôte associé(s) à l\'IP (enregistrement PTR)',
     key: null, quota: 'Gratuit', modes: ['proxy', 'navigateur'],
   },

@@ -11,9 +11,12 @@ Les adresses privées ou réservées ne déclenchent aucune requête.
 ## Fonctionnement
 
 ```
-public/                 page statique (HTML, CSS, JS, sans dépendance), logo et page Sources
-netlify/functions/ip.mts  proxy /api/ip : interroge les 17 sources côté serveur
-test/                   tests (node:test)
+public/                    page statique (HTML, CSS, JS, sans dépendance), logo, page Sources, _headers
+src/core.ts                proxy /api/ip : les 17 sources, validation, cache — sans API propre à un hébergeur
+worker/index.ts            adaptateur Cloudflare Workers (KV, limite de débit)
+netlify/functions/ip.mts   adaptateur Netlify Functions (Blobs, limite de débit)
+wrangler.jsonc             configuration Cloudflare
+test/                      tests (node:test)
 ```
 
 **Interface** : sur grand écran, la fiche de synthèse (localisation, réseau, jauges de risque, exposition) et un explorateur JSON occupent chacun toute la hauteur, avec défilement indépendant. L'explorateur est repliable et filtrable par source, avec recherche (`/` pour y accéder, Entrée pour passer au résultat suivant), copie de la partie affichée et téléchargement du JSON complet. Sur mobile, deux onglets « Résumé » et « JSON ».
@@ -26,22 +29,27 @@ La page appelle d'abord `/api/ip?ip=…`. Si le proxy n'est pas disponible (par 
 
 Le proxy :
 - garde les clés d'API côté serveur ;
-- met les résultats en cache dans Netlify Blobs (6 h par défaut) ;
+- met les résultats en cache (Workers KV ou Netlify Blobs, 6 h par défaut) ;
 - limite le nombre de requêtes (30 par minute et par IP) ;
 - refuse toute entrée qui n'est pas une IP publique valide.
 
 ## Déploiement
 
-Sur Netlify, en reliant ce dépôt (aucune commande de build), ou en local :
+### Cloudflare Workers (recommandé, offre gratuite)
 
-```sh
-npm install
-npx netlify deploy --prod
-```
+Dans le tableau de bord Cloudflare : **Workers & Pages → Créer → Importer un dépôt** → `J-Dudek/ip-check`, nom du Worker **`ip-check`** (doit correspondre à `name` dans `wrangler.jsonc`), commande de build vide, commande de déploiement `npx wrangler deploy`. Chaque push sur `main` redéploie.
+
+Au premier déploiement, Wrangler crée tout seul le namespace KV du cache. Les fichiers statiques sont servis gratuitement et sans limite ; seul `/api/ip` exécute le Worker (100 000 requêtes par jour en gratuit).
+
+En local : `npx wrangler dev`, puis `npx wrangler deploy`.
+
+### Netlify
+
+En reliant ce dépôt (aucune commande de build), ou `npx netlify deploy --prod`. Attention : sur l'offre gratuite à crédits, chaque déploiement en production consomme 15 crédits sur 300 par mois.
 
 ### Variables d'environnement (toutes optionnelles)
 
-À définir dans Netlify, avec le scope **Functions**. Voir `.env.example`.
+Cloudflare : **Worker → Paramètres → Variables et secrets**, type **Secret**. Netlify : variables d'environnement avec le scope **Functions**. Voir `.env.example`.
 
 | Variable | Rôle |
 |---|---|
@@ -64,12 +72,13 @@ GET /api/ip?ip=2001:4860:4860::8888&nocache=1
 | 200 | `{ ip, version, generated_at, duration_ms, cache, sources: { <source>: { ok, ms, data \| error \| skipped } } }` |
 | 400 | Entrée invalide |
 | 401 | Jeton manquant ou incorrect |
+| 405 | Méthode autre que GET |
 | 422 | IP non routable |
 | 429 | Limite de requêtes atteinte |
 
 ## Sécurité
 
-- **Pas de SSRF** : seules les IP validées par `net.isIP` et hors plages privées ou réservées sont acceptées (y compris `::ffff:127.0.0.1` et `169.254.169.254`), et les URL appelées sont fixes.
+- **Pas de SSRF** : seules les IP validées (`public/ip-utils.js`, le même code que la page) et hors plages privées ou réservées sont acceptées (y compris `::ffff:127.0.0.1` et `169.254.169.254`), et les URL appelées sont fixes.
 - **Aucune fuite de clé** : le jeton ipinfo passe en en-tête, les erreurs renvoyées sont génériques et ne contiennent jamais d'URL.
 - **Jeton d'accès** : comparé en temps constant, accepté uniquement en en-tête, gardé côté navigateur en `sessionStorage`.
 - **Page statique** : CSP stricte (`script-src 'self'`, aucun script ni style inline, aucune ressource tierce), `frame-ancestors 'none'`, HSTS, `nosniff`, `no-referrer`.
