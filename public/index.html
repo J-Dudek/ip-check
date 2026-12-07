@@ -10,33 +10,63 @@
 </head>
 <body>
 
-<header class="top">
-  <h1>IP <b>Check</b> — tout ce qu'on peut savoir d'une IP</h1>
-  <p>Colle une adresse IPv4, IPv6 ou un nom de domaine. La page interroge jusqu'à 17 sources en parallèle (via le proxy serveur s'il est déployé) et assemble le résultat en un seul JSON.</p>
-  <form id="f">
-    <input id="q" autocomplete="off" spellcheck="false" placeholder="8.8.8.8, 2a00:1450:4007::, example.com" aria-label="Adresse IP ou domaine">
+<header class="bar">
+  <a class="brand" href="./">IP <b>Check</b></a>
+  <form id="f" role="search">
+    <input id="q" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="253" placeholder="IPv4, IPv6 ou domaine" aria-label="Adresse IP ou domaine">
     <button class="btn" id="go" type="submit">Analyser</button>
     <button class="btn alt" id="me" type="button">Mon IP</button>
+    <button class="btn alt" id="opt" type="button" aria-expanded="false" aria-controls="opts">Réglages</button>
   </form>
-  <div class="hint">Exemples : <button data-ex="8.8.8.8">8.8.8.8</button><button data-ex="1.1.1.1">1.1.1.1</button><button data-ex="2001:4860:4860::8888">2001:4860:4860::8888</button><button data-ex="192.168.1.10">192.168.1.10</button></div>
-  <details class="opts"><summary>Réglages du proxy</summary>
-    <div class="row"><label for="tok">Jeton d'accès</label><input id="tok" type="password" autocomplete="off" placeholder="si ACCESS_TOKEN est défini côté serveur"></div>
-    <label class="chk"><input id="nc" type="checkbox"> Ignorer le cache (forcer de nouvelles requêtes)</label>
-  </details>
-  <p class="mode" id="mode"></p>
 </header>
 
-<main class="main">
-  <section>
-    <div class="card">
-      <h2>Résumé</h2>
-      <div id="sum"><p class="empty">Lance une analyse pour voir le résumé ici.</p></div>
+<div class="opts" id="opts" hidden>
+  <label for="tok">Jeton d'accès</label>
+  <input id="tok" type="password" autocomplete="off" placeholder="si ACCESS_TOKEN est défini côté serveur">
+  <label class="chk"><input id="nc" type="checkbox"> Ignorer le cache</label>
+</div>
+
+<p class="mode" id="mode" role="status"></p>
+
+<section class="intro" id="intro">
+  <h1>Tout ce qu'on peut savoir d'une IP, en <b>un JSON</b>.</h1>
+  <p>Colle une adresse IPv4, IPv6 ou un nom de domaine. Jusqu'à 17 sources sont interrogées en parallèle : géolocalisation, réseau et ASN, whois RDAP, reverse DNS, ports exposés, réputation, Tor, VPN, listes noires.</p>
+  <div class="ex">Exemples :
+    <button type="button" data-ex="8.8.8.8">8.8.8.8</button>
+    <button type="button" data-ex="1.1.1.1">1.1.1.1</button>
+    <button type="button" data-ex="2001:4860:4860::8888">2001:4860:4860::8888</button>
+    <button type="button" data-ex="192.168.1.10">192.168.1.10</button>
+  </div>
+</section>
+
+<nav class="tabs" id="tabs" role="tablist" aria-label="Vue" hidden>
+  <button type="button" role="tab" id="tab-side" aria-controls="side" aria-selected="true">Résumé</button>
+  <button type="button" role="tab" id="tab-viewer" aria-controls="viewer" aria-selected="false">JSON</button>
+</nav>
+
+<main class="ws" id="ws" data-tab="side" hidden>
+  <aside class="side" id="side" role="tabpanel" aria-labelledby="tab-side">
+    <div class="hero" id="hero"></div>
+    <div class="cards" id="sum"></div>
+    <section class="card">
+      <h2>Sources <span class="count" id="srccount"></span></h2>
       <ul class="src" id="srcs"></ul>
+    </section>
+  </aside>
+
+  <section class="viewer" id="viewer" role="tabpanel" aria-labelledby="tab-viewer">
+    <div class="vbar">
+      <div class="chips" id="chips" role="group" aria-label="Partie du JSON à afficher"></div>
+      <div class="vtools">
+        <input id="find" type="search" placeholder="Rechercher une clé ou une valeur" aria-label="Rechercher dans le JSON">
+        <span class="hits" id="hits" aria-live="polite"></span>
+        <button class="tb" id="exp" type="button">Tout déplier</button>
+        <button class="tb" id="col" type="button">Replier</button>
+        <button class="tb" id="cp" type="button" title="Copier la partie affichée">Copier</button>
+        <button class="tb strong" id="dl" type="button" title="Télécharger le JSON complet">Télécharger</button>
+      </div>
     </div>
-  </section>
-  <section class="card">
-    <div class="jhead"><h2>JSON complet</h2><div><button class="btn alt" id="cp" type="button">Copier</button><button class="btn" id="dl" type="button">Télécharger</button></div></div>
-    <pre id="out">{ }</pre>
+    <div class="tree" id="tree"></div>
   </section>
 </main>
 

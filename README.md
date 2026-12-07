@@ -16,6 +16,8 @@ netlify/functions/ip.mts  proxy /api/ip : interroge les 17 sources côté serveu
 test/                   tests (node:test)
 ```
 
+**Interface** : sur grand écran, la fiche de synthèse (localisation, réseau, jauges de risque, exposition) et un explorateur JSON occupent chacun toute la hauteur, avec défilement indépendant. L'explorateur est repliable et filtrable par source, avec recherche (`/` pour y accéder, Entrée pour passer au résultat suivant), copie de la partie affichée et téléchargement du JSON complet. Sur mobile, deux onglets « Résumé » et « JSON ».
+
 La page appelle d'abord `/api/ip?ip=…`. Si le proxy n'est pas disponible (par exemple si la page est hébergée seule), elle interroge directement depuis le navigateur les sources gratuites qui le permettent.
 
 Le proxy :

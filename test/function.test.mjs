@@ -18,8 +18,11 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.includes("torbulkexitlist")) return new Response("185.220.101.1\n8.8.4.4\n")
   if (u.includes("abuseipdb")) return Response.json({ data: { abuseConfidenceScore: 3, totalReports: 2 } })
   if (u.includes("virustotal")) return Response.json({ data: { attributes: {
-    reputation: 0, last_analysis_stats: { malicious: 1 },
+    reputation: 0, last_analysis_stats: { malicious: 1 }, rdap: { big: "doublon" }, whois: "très long",
     last_analysis_results: { A: { category: "malicious", result: "x" }, B: { category: "harmless", result: "clean" } } } } })
+  if (u.includes("internetdb.shodan.io")) return Response.json({ detail: "No information available" }, { status: 404 })
+  if (u.includes("greynoise")) return Response.json({ noise: false, riot: false, message: "IP not observed" }, { status: 404 })
+  if (u.includes("ipinfo.io") && u.includes("500")) return new Response("boom", { status: 500 })
   if (u.includes("rdap.org")) throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNRESET" } })
   if (u.includes("ipqualityscore")) throw new Error(`boom ${u}`) // l'URL contient la clé : ne doit pas fuiter
   return Response.json({ from: new URL(u).host })
@@ -124,4 +127,20 @@ test("ACCESS_TOKEN : header requis, query string refusée", async () => {
   const ok = await call("ip=1.1.1.1", { "x-access-token": SECRET })
   assert.equal(ok.status, 200)
   assert.ok(!JSON.stringify(ok.body).includes(SECRET))
+})
+
+test("404 de Shodan / GreyNoise = réponse valide « rien à signaler », pas un échec", async () => {
+  const r = await call("ip=8.8.4.4")
+  assert.equal(r.body.sources.shodan_internetdb.ok, true)
+  assert.equal(r.body.sources.shodan_internetdb.http_status, 404)
+  assert.equal(r.body.sources.greynoise.ok, true)
+  assert.equal(r.body.sources.greynoise.data.noise, false)
+})
+
+test("VirusTotal : doublons rdap / whois retirés", async () => {
+  envs.VIRUSTOTAL_KEY = SECRET
+  const r = await call("ip=1.1.1.1")
+  assert.equal(r.body.sources.virustotal.data.rdap, undefined)
+  assert.equal(r.body.sources.virustotal.data.whois, undefined)
+  assert.equal(r.body.sources.virustotal.data.reputation, 0)
 })

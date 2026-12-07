@@ -39,7 +39,8 @@ type SourceResult = {
   skipped?: string
 }
 
-async function get(url: string, init: RequestInit = {}): Promise<SourceResult> {
+// notFoundOk : pour Shodan et GreyNoise, un 404 signifie « rien à signaler », pas une panne
+async function get(url: string, init: RequestInit = {}, notFoundOk = false): Promise<SourceResult> {
   const t0 = Date.now()
   try {
     const r = await fetch(url, {
@@ -50,7 +51,7 @@ async function get(url: string, init: RequestInit = {}): Promise<SourceResult> {
     const txt = (await r.text()).slice(0, MAX_BODY)
     let data: unknown = txt
     try { data = JSON.parse(txt) } catch { /* texte brut */ }
-    return { ok: r.ok, http_status: r.status, ms: Date.now() - t0, data }
+    return { ok: r.ok || (notFoundOk && r.status === 404), http_status: r.status, ms: Date.now() - t0, data }
   } catch (e) {
     const err = e as Error
     // message générique : on ne renvoie jamais d'URL (elle peut contenir une clé d'API)
@@ -129,7 +130,8 @@ async function virusTotal(ip: string): Promise<SourceResult> {
     const flagged = Object.entries(results)
       .filter(([, x]) => x.category === "malicious" || x.category === "suspicious")
       .map(([engine, x]) => ({ engine, category: x.category, result: x.result }))
-    const { last_analysis_results, ...rest } = attrs
+    // rdap/whois : doublons volumineux de la source "rdap"
+    const { last_analysis_results, rdap, whois, ...rest } = attrs
     return { ...r, data: { ...rest, flagged_by: flagged } }
   }
   return r
@@ -151,11 +153,11 @@ const SOURCES: Record<string, (ip: string, v: number) => Promise<SourceResult>> 
   ripestat_abuse: ip => get(`https://stat.ripe.net/data/abuse-contact-finder/data.json?resource=${ip}${RS}`),
   ripestat_rir: ip => get(`https://stat.ripe.net/data/rir-stats-country/data.json?resource=${ip}${RS}`),
   // Exposition / menace (sans clé)
-  shodan_internetdb: ip => get(`https://internetdb.shodan.io/${ip}`),
+  shodan_internetdb: ip => get(`https://internetdb.shodan.io/${ip}`, {}, true),
   tor_exit: torExit,
   dnsbl,
   greynoise: ip => get(`https://api.greynoise.io/v3/community/${ip}`,
-    env("GREYNOISE_KEY") ? { headers: { key: env("GREYNOISE_KEY") } } : {}),
+    env("GREYNOISE_KEY") ? { headers: { key: env("GREYNOISE_KEY") } } : {}, true),
   // Sources à clé (ignorées proprement si la clé manque)
   abuseipdb: async ip => {
     const key = env("ABUSEIPDB_KEY")
