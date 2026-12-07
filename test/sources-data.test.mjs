@@ -1,58 +1,51 @@
-// La page « Sources » doit décrire exactement ce que le code appelle.
+// La page Sources doit décrire exactement ce que le code appelle.
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { SOURCES, GROUPS } from "../public/sources-data.js"
+import { BROWSER_SOURCES } from "../public/js/browser-sources.js"
+import { GROUPS, SOURCES, SOURCE_LABELS } from "../public/js/sources-data.js"
+import { SOURCES as PROXY_SOURCES } from "../src/sources.ts"
 
-const fn = readFileSync(new URL("../src/core.ts", import.meta.url), "utf8")
-const app = readFileSync(new URL("../public/app.js", import.meta.url), "utf8")
-const block = (src, start, end) => src.slice(src.indexOf(start), src.indexOf(end, src.indexOf(start)))
+const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8")
+const code = read("src/sources.ts") + read("public/js/browser-sources.js")
+const documented = SOURCES.filter(source => source.group !== "browser")
+const namesWithMode = mode => documented.filter(source => source.modes.includes(mode)).map(source => source.name).sort()
+const hostsIn = text => [...text.matchAll(/https?:\/\/([a-z0-9-]+\.[a-z0-9.-]+)/gi)].map(match => match[1])
 
-// noms des sources dans le code
-// clés de premier niveau de l'objet SOURCES : "nom": …  ou  nom: …  ou  nom,  (propriété abrégée)
-const serverNames = [...block(fn, "const SOURCES", "\n}\n").matchAll(/^\s{2}("[^"]+"|[a-z_.]+)\s*[:,]/gm)].map(m => m[1].replace(/"/g, ""))
-const browserNames = [...block(app, "const SOURCES = [", "\n]\n").matchAll(/^\s{2}\['([^']+)'/gm)].map(m => m[1])
-const documented = SOURCES.filter(s => s.group !== "browser")
-
-test("les noms extraits du code sont cohérents", () => {
-  assert.equal(serverNames.length, 17, serverNames.join(","))
-  assert.equal(browserNames.length, 10, browserNames.join(","))
+test("17 sources côté proxy, 10 en mode navigateur", () => {
+  assert.equal(Object.keys(PROXY_SOURCES).length, 17)
+  assert.equal(Object.keys(BROWSER_SOURCES).length, 10)
 })
 
 test("chaque source du proxy est documentée avec le mode proxy, et inversement", () => {
-  const doc = new Set(documented.filter(s => s.modes.includes("proxy")).map(s => s.name))
-  assert.deepEqual([...doc].sort(), [...serverNames].sort())
+  assert.deepEqual(namesWithMode("proxy"), Object.keys(PROXY_SOURCES).sort())
 })
 
 test("chaque source du mode navigateur est documentée avec le mode navigateur, et inversement", () => {
-  const doc = new Set(documented.filter(s => s.modes.includes("navigateur")).map(s => s.name))
-  assert.deepEqual([...doc].sort(), [...browserNames].sort())
+  assert.deepEqual(namesWithMode("navigateur"), Object.keys(BROWSER_SOURCES).sort())
+})
+
+test("chaque source interrogée a un libellé court pour la fiche", () => {
+  for (const name of [...Object.keys(PROXY_SOURCES), ...Object.keys(BROWSER_SOURCES)]) assert.ok(SOURCE_LABELS[name], name)
 })
 
 test("chaque hôte documenté est réellement appelé dans le code", () => {
-  for (const s of SOURCES) for (const c of s.calls) for (const m of c.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)) {
-    const host = m[1]
-    if (host === "rdap.org" || s.name === "rdap") { assert.ok(fn.includes("rdap.org")); continue }
-    assert.ok(fn.includes(host) || app.includes(host), `${s.name} : ${host} absent du code`)
-  }
+  for (const source of SOURCES)
+    for (const host of source.calls.flatMap(hostsIn)) assert.ok(code.includes(host), `${source.name} : ${host} absent du code`)
 })
 
-test("chaque hôte du code est documenté", () => {
-  const doc = SOURCES.flatMap(s => s.calls).join(" ")
-  for (const src of [fn, app]) for (const m of src.matchAll(/https?:\/\/([a-z0-9-]+\.[a-z0-9.-]+)/gi)) {
-    const host = m[1]
-    if (/openstreetmap|nvd\.nist|github/.test(host)) continue // liens cliquables, pas des appels
-    assert.ok(doc.includes(host), `${host} appelé mais non documenté`)
-  }
+test("chaque hôte appelé dans le code est documenté", () => {
+  const doc = SOURCES.flatMap(source => source.calls).join(" ")
+  for (const host of hostsIn(code)) assert.ok(doc.includes(host), `${host} appelé mais non documenté`)
 })
 
 test("structure des fiches", () => {
-  const groups = new Set(GROUPS.map(g => g[0]))
-  for (const s of SOURCES) {
-    assert.ok(groups.has(s.group), s.name)
-    assert.ok(s.calls.length && s.gets && s.quota && s.modes.length, s.name)
-    assert.match(s.doc, /^https:\/\//, s.name)
+  const groups = new Set(GROUPS.map(([id]) => id))
+  for (const source of SOURCES) {
+    assert.ok(groups.has(source.group), source.name)
+    assert.ok(source.calls.length && source.gets && source.quota && source.modes.length, source.name)
+    assert.match(source.doc, /^https:\/\//, source.name)
   }
-  // aucune valeur de clé ne doit apparaître, seulement des noms de variables
-  assert.ok(!/[A-Za-z0-9]{32,}/.test(JSON.stringify(SOURCES)))
+  // aucune valeur de clé, seulement des noms de variables
+  assert.doesNotMatch(JSON.stringify(SOURCES), /[A-Za-z0-9]{32,}/)
 })

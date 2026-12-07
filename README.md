@@ -11,14 +11,28 @@ Les adresses privées ou réservées ne déclenchent aucune requête.
 ## Fonctionnement
 
 ```
-public/                    page statique (HTML, CSS, JS, sans dépendance), logo, page Sources, _headers
-src/core.ts                proxy /api/ip : les 17 sources, validation, cache — sans API propre à un hébergeur
-worker/index.ts            adaptateur Cloudflare Workers (KV, limite de débit)
-api/ip.ts                  adaptateur Vercel Functions (Runtime Cache, limite de débit en mémoire)
-netlify/functions/ip.mts   adaptateur Netlify Functions (Blobs, limite de débit)
-wrangler.jsonc             configuration Cloudflare
-vercel.json                configuration Vercel (dossier public, durée, en-têtes de sécurité)
-test/                      tests (node:test)
+public/                         pages statiques (HTML, CSS, JS sans dépendance ni build), logo
+  index.html, sources.html      page d'analyse, page Sources
+  styles.css                    mise en page, sur les tokens du design system
+  js/app.js                     déroulé d'une analyse et branchement de l'interface
+  js/ip-utils.js                analyse locale d'une IP (partagée avec le proxy)
+  js/proxy.js                   appel de /api/ip
+  js/browser-sources.js         sources appelées par le navigateur quand le proxy est absent
+  js/summary.js                 synthèse des sources
+  js/report.js, source-list.js  fiche de synthèse et liste des sources
+  js/json-viewer.js             explorateur JSON
+  js/sources-data.js            description de chaque appel (page Sources)
+  js/sources-page.js            page Sources
+  js/dom.js, outcomes.js,       outils partagés : DOM et gabarit html`` qui échappe tout,
+     storage.js                 statut d'un appel, mémoire du navigateur
+  vendor/design-j6n/            design system Foulée et ses polices
+src/                            proxy /api/ip, indépendant de l'hébergeur
+  core.ts                       validation, jeton d'accès, cache
+  sources.ts                    les 17 sources
+  http.ts, types.ts             appel d'une source, réponse JSON ; contrats partagés
+api/ip.ts                       fonction Vercel (Runtime Cache, limite de débit en mémoire)
+vercel.json                     configuration Vercel (dossier public, durée, en-têtes de sécurité)
+test/                           tests (node:test)
 ```
 
 **Interface** : sur grand écran, la fiche de synthèse (localisation, réseau, jauges de risque, exposition) et un explorateur JSON occupent chacun toute la hauteur, avec défilement indépendant. L'explorateur est repliable et filtrable par source, avec recherche (`/` pour y accéder, Entrée pour passer au résultat suivant), copie de la partie affichée et téléchargement du JSON complet. Sur mobile, deux onglets « Résumé » et « JSON ».
@@ -31,21 +45,11 @@ La page appelle d'abord `/api/ip?ip=…`. Si le proxy n'est pas disponible (par 
 
 Le proxy :
 - garde les clés d'API côté serveur ;
-- met les résultats en cache (Workers KV, Runtime Cache Vercel ou Netlify Blobs, 6 h par défaut) ;
+- met les résultats en cache (Runtime Cache Vercel, 6 h par défaut) ;
 - limite le nombre de requêtes (30 par minute et par IP) ;
 - refuse toute entrée qui n'est pas une IP publique valide.
 
-## Déploiement
-
-### Cloudflare Workers (recommandé, offre gratuite)
-
-Dans le tableau de bord Cloudflare : **Workers & Pages → Créer → Importer un dépôt** → `J-Dudek/ip-check`, nom du Worker **`ip-check`** (doit correspondre à `name` dans `wrangler.jsonc`), commande de build vide, commande de déploiement `npx wrangler deploy`. Chaque push sur `main` redéploie.
-
-Au premier déploiement, Wrangler crée tout seul le namespace KV du cache. Les fichiers statiques sont servis gratuitement et sans limite ; seul `/api/ip` exécute le Worker (100 000 requêtes par jour en gratuit).
-
-En local : `npx wrangler dev`, puis `npx wrangler deploy`.
-
-### Vercel (offre Hobby, gratuite, usage personnel)
+## Déploiement (Vercel, offre Hobby gratuite)
 
 **Add New → Project** → importer `J-Dudek/ip-check`, framework « Other » : tout le reste (installation, dossier `public`, durée de la fonction, en-têtes de sécurité) est dans `vercel.json`. Chaque push sur `main` redéploie.
 
@@ -53,13 +57,11 @@ Domaine personnalisé : **Settings → Domains** → `checkip.byj6n.fr`, puis cr
 
 Le cache utilise le Runtime Cache Vercel (facturé à l'usage, partagé entre projets sur Hobby) : `IP_CHECK_RUNTIME_CACHE=off` le désactive.
 
-### Netlify
-
-En reliant ce dépôt (aucune commande de build), ou `npx netlify deploy --prod`. Attention : sur l'offre gratuite à crédits, chaque déploiement en production consomme 15 crédits sur 300 par mois.
+En local : `npm run dev` (`vercel dev`, projet relié à Vercel).
 
 ### Variables d'environnement (toutes optionnelles)
 
-Cloudflare : **Worker → Paramètres → Variables et secrets**, type **Secret**. Vercel : **Settings → Environment Variables**. Netlify : variables d'environnement avec le scope **Functions**. Voir `.env.example`.
+**Settings → Environment Variables**. Voir `.env.example`.
 
 | Variable | Rôle |
 |---|---|
@@ -88,11 +90,11 @@ GET /api/ip?ip=2001:4860:4860::8888&nocache=1
 
 ## Sécurité
 
-- **Pas de SSRF** : seules les IP validées (`public/ip-utils.js`, le même code que la page) et hors plages privées ou réservées sont acceptées (y compris `::ffff:127.0.0.1` et `169.254.169.254`), et les URL appelées sont fixes.
+- **Pas de SSRF** : seules les IP validées (`public/js/ip-utils.js`, le même code que la page) et hors plages privées ou réservées sont acceptées (y compris `::ffff:127.0.0.1` et `169.254.169.254`), et les URL appelées sont fixes.
 - **Aucune fuite de clé** : le jeton ipinfo passe en en-tête, les erreurs renvoyées sont génériques et ne contiennent jamais d'URL.
 - **Jeton d'accès** : comparé en temps constant, accepté uniquement en en-tête, gardé côté navigateur en `sessionStorage`.
 - **Page statique** : CSP stricte (`script-src 'self'`, aucun script ni style inline, aucune ressource tierce), `frame-ancestors 'none'`, HSTS, `nosniff`, `no-referrer`.
-- **Données externes** : toujours échappées avant affichage.
+- **Données externes** : toujours échappées avant affichage (gabarit `` html`…` `` ou `textContent`).
 
 À noter : ip-api.com n'est accessible qu'en HTTP dans son offre gratuite. Le proxy l'appelle donc en clair. Ses données sont traitées comme non fiables, au même titre que celles des autres sources.
 

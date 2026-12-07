@@ -1,8 +1,0 @@
-[build]
-  publish = "public"
-  command = ""
-
-[functions]
-  directory = "netlify/functions"
-
-# Les en-têtes de sécurité sont dans public/_headers (communs à Netlify et Cloudflare).

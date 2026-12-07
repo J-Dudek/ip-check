@@ -1,22 +1,22 @@
 <!DOCTYPE html>
 <html lang="fr" data-j6n-theme="moderne">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sources et appels — IP Check</title>
-<meta name="description" content="Les sources interrogées par IP Check, les requêtes exactes envoyées et les données récupérées.">
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="vendor/design-j6n/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="vendor/design-j6n/fonts.css">
-<link rel="stylesheet" href="vendor/design-j6n/theme.css">
-<link rel="stylesheet" href="styles.css">
-<script type="module" src="sources-page.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sources et appels — IP Check</title>
+  <meta name="description" content="Les sources interrogées par IP Check, les requêtes exactes envoyées et les données récupérées.">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="vendor/design-j6n/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/design-j6n/fonts.css">
+  <link rel="stylesheet" href="vendor/design-j6n/theme.css">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/sources-page.js"></script>
 </head>
-<body class="page">
+<body class="page-sources">
 
-<header class="bar j6n-header">
+<header class="topbar j6n-header">
   <a class="j6n-brand" href="./"><img class="j6n-brand__logo" src="logo.svg" alt="" width="36" height="36"><span>IP <b>Check</b></span></a>
   <nav class="j6n-nav" aria-label="Navigation">
     <a class="j6n-nav__link" href="./">Analyser une IP</a>
@@ -25,7 +25,7 @@
 </header>
 
 <main class="doc">
-  <section class="doc-head">
+  <section class="doc__head">
     <h1>Sources et appels</h1>
     <p>Pour chaque analyse, IP Check interroge jusqu'à 17 services publics. Voici chaque requête envoyée, ce qu'elle rapporte et ce qu'elle demande comme clé. Rien d'autre que l'adresse analysée n'est transmis.</p>
   </section>
@@ -43,23 +43,28 @@
     <h2>Ce qui est envoyé</h2>
     <ul>
       <li>Seulement l'adresse analysée, à chaque service ci-dessous. Ces services voient donc quelles IP tu consultes.</li>
-      <li>En mode proxy, c'est le serveur (Cloudflare, Vercel ou Netlify) qui appelle les services : ils voient son adresse, pas la tienne.</li>
+      <li>En mode proxy, c'est le serveur (une fonction Vercel) qui appelle les services : ils voient son adresse, pas la tienne.</li>
       <li>En mode navigateur, c'est ton navigateur qui les appelle directement.</li>
       <li>La liste Tor est téléchargée en entier puis comparée sur le serveur : l'IP n'est pas envoyée au projet Tor.</li>
       <li>Les clés d'API sont dans les variables secrètes de l'hébergeur et ne sont jamais renvoyées à la page.</li>
     </ul>
   </section>
 
-  <section class="lastrun card j6n-card" id="lastrun" hidden></section>
+  <section class="card j6n-card last-run" id="last-run" hidden></section>
 
-  <nav class="chips groups" id="groups" aria-label="Catégories"></nav>
-  <div id="list"></div>
-  <p class="foot">Quotas indicatifs : ils évoluent, la documentation de chaque service fait foi.</p>
+  <nav class="group-nav" id="group-nav" aria-label="Catégories"></nav>
+  <div id="source-groups"></div>
+  <p class="doc__note">Quotas indicatifs : ils évoluent, la documentation de chaque service fait foi.</p>
 </main>
 
 <footer class="site-foot">
-  <nav aria-label="Pied de page"><span>IP Check</span><a href="sources.html">Sources et appels</a><a href="https://github.com/J-Dudek/ip-check" rel="noopener">Code source</a><a href="https://design.byj6n.fr/" rel="noopener">Design Foulée</a></nav>
-  <p class="sig">Conçu par <a href="https://me.byj6n.fr/" rel="author">Julien Dudek</a>, développeur et coureur.</p>
+  <nav aria-label="Pied de page">
+    <span>IP Check</span>
+    <a href="sources.html">Sources et appels</a>
+    <a href="https://github.com/J-Dudek/ip-check" rel="noopener">Code source</a>
+    <a href="https://design.byj6n.fr/" rel="noopener">Design Foulée</a>
+  </nav>
+  <p class="site-foot__signature">Conçu par <a href="https://me.byj6n.fr/" rel="author">Julien Dudek</a>, développeur et coureur.</p>
 </footer>
 
 </body>
