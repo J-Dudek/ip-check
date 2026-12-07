@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { analyse } from "../public/ip-utils.js"
+import { analyse } from "../public/js/ip-utils.js"
 
 test("IPv4 publique", () => {
   const a = analyse("8.8.8.8")

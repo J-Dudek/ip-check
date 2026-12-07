@@ -1,76 +1,80 @@
 <!DOCTYPE html>
 <html lang="fr" data-j6n-theme="moderne">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IP Check — tout sur une IP</title>
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="vendor/design-j6n/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="vendor/design-j6n/fonts.css">
-<link rel="stylesheet" href="vendor/design-j6n/theme.css">
-<link rel="stylesheet" href="styles.css">
-<script type="module" src="app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IP Check — tout sur une IP</title>
+  <meta name="description" content="Tout ce qu'on peut savoir d'une adresse IPv4, IPv6 ou d'un domaine, en un JSON : localisation, réseau, whois, ports exposés, réputation.">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="vendor/design-j6n/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/design-j6n/fonts.css">
+  <link rel="stylesheet" href="vendor/design-j6n/theme.css">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
 </head>
 <body>
 
-<header class="bar j6n-header">
+<header class="topbar j6n-header">
   <a class="j6n-brand" href="./"><img class="j6n-brand__logo" src="logo.svg" alt="" width="36" height="36"><span>IP <b>Check</b></span></a>
-  <form id="f" role="search">
-    <input id="q" class="j6n-input" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="253" placeholder="IPv4, IPv6 ou domaine" aria-label="Adresse IP ou domaine">
-    <button class="j6n-btn" id="go" type="submit">Analyser</button>
-    <button class="j6n-btn j6n-btn--secondary" id="me" type="button">Mon IP</button>
-    <button class="j6n-btn j6n-btn--secondary" id="opt" type="button" aria-expanded="false" aria-controls="opts">Réglages</button>
+  <form class="lookup" id="lookup-form" role="search">
+    <input class="j6n-input lookup__input" id="lookup-input" maxlength="253" placeholder="IPv4, IPv6 ou domaine" aria-label="Adresse IP ou domaine"
+      autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="j6n-btn" id="lookup-submit" type="submit">Analyser</button>
+    <button class="j6n-btn j6n-btn--secondary" id="my-ip" type="button">Mon IP</button>
+    <button class="j6n-btn j6n-btn--secondary settings-toggle" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings">Réglages</button>
   </form>
-  <nav class="j6n-nav" aria-label="Navigation"><a class="j6n-nav__link" href="sources.html">Sources</a></nav>
+  <nav class="j6n-nav" aria-label="Navigation">
+    <a class="j6n-nav__link" href="sources.html">Sources</a>
+  </nav>
 </header>
 
-<div class="opts" id="opts" hidden>
-  <label for="tok">Jeton d'accès</label>
-  <input id="tok" class="j6n-input" type="password" autocomplete="off" placeholder="si ACCESS_TOKEN est défini côté serveur">
-  <label class="chk"><input id="nc" type="checkbox"> Ignorer le cache</label>
+<div class="settings" id="settings" hidden>
+  <label for="access-token">Jeton d'accès</label>
+  <input class="j6n-input" id="access-token" type="password" autocomplete="off" placeholder="si ACCESS_TOKEN est défini côté serveur">
+  <label class="checkbox"><input id="bypass-cache" type="checkbox"> Ignorer le cache</label>
 </div>
 
-<p class="mode" id="mode" role="status"></p>
+<p class="status-line" id="status" role="status"></p>
 
 <section class="intro" id="intro">
-  <img class="intro-logo" src="logo.svg" alt="" width="96" height="96">
+  <img class="intro__logo" src="logo.svg" alt="" width="96" height="96">
   <h1>Tout ce qu'on peut savoir d'une IP, en <b>un JSON</b>.</h1>
   <p>Colle une adresse IPv4, IPv6 ou un nom de domaine. Jusqu'à 17 sources sont interrogées en parallèle : géolocalisation, réseau et ASN, whois RDAP, reverse DNS, ports exposés, réputation, Tor, VPN, listes noires. <a href="sources.html">Voir les sources et les appels</a>.</p>
-  <div class="ex">Exemples :
-    <button class="j6n-btn j6n-btn--secondary j6n-btn--sm" type="button" data-ex="8.8.8.8">8.8.8.8</button>
-    <button class="j6n-btn j6n-btn--secondary j6n-btn--sm" type="button" data-ex="1.1.1.1">1.1.1.1</button>
-    <button class="j6n-btn j6n-btn--secondary j6n-btn--sm" type="button" data-ex="2001:4860:4860::8888">2001:4860:4860::8888</button>
-    <button class="j6n-btn j6n-btn--secondary j6n-btn--sm" type="button" data-ex="192.168.1.10">192.168.1.10</button>
+  <div class="intro__examples">Exemples :
+    <button class="j6n-btn j6n-btn--secondary j6n-btn--sm" type="button" data-example="8.8.8.8">8.8.8.8</button>
+    <button class="j6n-btn j6n-btn--secondary j6n-btn--sm" type="button" data-example="1.1.1.1">1.1.1.1</button>
+    <button class="j6n-btn j6n-btn--secondary j6n-btn--sm" type="button" data-example="2001:4860:4860::8888">2001:4860:4860::8888</button>
+    <button class="j6n-btn j6n-btn--secondary j6n-btn--sm" type="button" data-example="192.168.1.10">192.168.1.10</button>
   </div>
 </section>
 
-<nav class="tabs" id="tabs" role="tablist" aria-label="Vue" hidden>
-  <button type="button" role="tab" id="tab-side" aria-controls="side" aria-selected="true">Résumé</button>
-  <button type="button" role="tab" id="tab-viewer" aria-controls="viewer" aria-selected="false">JSON</button>
-</nav>
+<div class="tabs" id="tabs" role="tablist" aria-label="Vue" hidden>
+  <button type="button" role="tab" id="tab-report" data-panel="report" aria-controls="report" aria-selected="true">Résumé</button>
+  <button type="button" role="tab" id="tab-viewer" data-panel="viewer" aria-controls="viewer" aria-selected="false">JSON</button>
+</div>
 
-<main class="ws" id="ws" data-tab="side" hidden>
-  <aside class="side" id="side" role="tabpanel" aria-labelledby="tab-side">
+<main class="workspace" id="workspace" data-panel="report" hidden>
+  <aside class="report" id="report" role="tabpanel" aria-labelledby="tab-report">
     <div class="hero" id="hero"></div>
-    <div class="cards" id="sum"></div>
+    <div class="cards" id="report-cards"></div>
     <section class="card j6n-card">
-      <h2>Sources <span class="count" id="srccount"></span></h2>
-      <ul class="src" id="srcs"></ul>
+      <h2>Sources <span class="card__count" id="source-count"></span></h2>
+      <ul class="source-list" id="source-list"></ul>
     </section>
   </aside>
 
   <section class="viewer" id="viewer" role="tabpanel" aria-labelledby="tab-viewer">
-    <div class="vbar">
-      <div class="chips" id="chips" role="group" aria-label="Partie du JSON à afficher"></div>
-      <div class="vtools">
-        <input id="find" class="j6n-input" type="search" placeholder="Rechercher une clé ou une valeur" aria-label="Rechercher dans le JSON">
-        <span class="hits" id="hits" aria-live="polite"></span>
-        <button class="j6n-btn j6n-btn--secondary j6n-btn--sm" id="exp" type="button">Tout déplier</button>
-        <button class="j6n-btn j6n-btn--secondary j6n-btn--sm" id="col" type="button">Replier</button>
-        <button class="j6n-btn j6n-btn--secondary j6n-btn--sm" id="cp" type="button" title="Copier la partie affichée">Copier</button>
-        <button class="j6n-btn j6n-btn--pine j6n-btn--sm" id="dl" type="button" title="Télécharger le JSON complet">Télécharger</button>
+    <div class="viewer__bar">
+      <div class="viewer__scopes" id="viewer-scopes" role="group" aria-label="Partie du JSON à afficher"></div>
+      <div class="viewer__tools">
+        <input class="j6n-input viewer__search" id="viewer-search" type="search" placeholder="Rechercher une clé ou une valeur" aria-label="Rechercher dans le JSON">
+        <span class="viewer__hits" id="viewer-hits" aria-live="polite"></span>
+        <button class="j6n-btn j6n-btn--secondary j6n-btn--sm" id="expand-all" type="button">Tout déplier</button>
+        <button class="j6n-btn j6n-btn--secondary j6n-btn--sm" id="collapse-all" type="button">Replier</button>
+        <button class="j6n-btn j6n-btn--secondary j6n-btn--sm" id="copy-json" type="button" title="Copier la partie affichée">Copier</button>
+        <button class="j6n-btn j6n-btn--pine j6n-btn--sm" id="download-json" type="button" title="Télécharger le JSON complet">Télécharger</button>
       </div>
     </div>
     <div class="tree" id="tree"></div>
@@ -78,8 +82,13 @@
 </main>
 
 <footer class="site-foot">
-  <nav aria-label="Pied de page"><span>IP Check</span><a href="sources.html">Sources et appels</a><a href="https://github.com/J-Dudek/ip-check" rel="noopener">Code source</a><a href="https://design.byj6n.fr/" rel="noopener">Design Foulée</a></nav>
-  <p class="sig">Conçu par <a href="https://me.byj6n.fr/" rel="author">Julien Dudek</a>, développeur et coureur.</p>
+  <nav aria-label="Pied de page">
+    <span>IP Check</span>
+    <a href="sources.html">Sources et appels</a>
+    <a href="https://github.com/J-Dudek/ip-check" rel="noopener">Code source</a>
+    <a href="https://design.byj6n.fr/" rel="noopener">Design Foulée</a>
+  </nav>
+  <p class="site-foot__signature">Conçu par <a href="https://me.byj6n.fr/" rel="author">Julien Dudek</a>, développeur et coureur.</p>
 </footer>
 
 </body>

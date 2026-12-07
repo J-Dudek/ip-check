@@ -11,11 +11,28 @@ Les adresses privées ou réservées ne déclenchent aucune requête.
 ## Fonctionnement
 
 ```
-public/       page statique (HTML, CSS, JS, sans dépendance), logo, page Sources
-src/core.ts   proxy /api/ip : les 17 sources, validation, cache
-api/ip.ts     fonction Vercel (Runtime Cache, limite de débit en mémoire)
-vercel.json   configuration Vercel (dossier public, durée, en-têtes de sécurité)
-test/         tests (node:test)
+public/                         pages statiques (HTML, CSS, JS sans dépendance ni build), logo
+  index.html, sources.html      page d'analyse, page Sources
+  styles.css                    mise en page, sur les tokens du design system
+  js/app.js                     déroulé d'une analyse et branchement de l'interface
+  js/ip-utils.js                analyse locale d'une IP (partagée avec le proxy)
+  js/proxy.js                   appel de /api/ip
+  js/browser-sources.js         sources appelées par le navigateur quand le proxy est absent
+  js/summary.js                 synthèse des sources
+  js/report.js, source-list.js  fiche de synthèse et liste des sources
+  js/json-viewer.js             explorateur JSON
+  js/sources-data.js            description de chaque appel (page Sources)
+  js/sources-page.js            page Sources
+  js/dom.js, outcomes.js,       outils partagés : DOM et gabarit html`` qui échappe tout,
+     storage.js                 statut d'un appel, mémoire du navigateur
+  vendor/design-j6n/            design system Foulée et ses polices
+src/                            proxy /api/ip, indépendant de l'hébergeur
+  core.ts                       validation, jeton d'accès, cache
+  sources.ts                    les 17 sources
+  http.ts, types.ts             appel d'une source, réponse JSON ; contrats partagés
+api/ip.ts                       fonction Vercel (Runtime Cache, limite de débit en mémoire)
+vercel.json                     configuration Vercel (dossier public, durée, en-têtes de sécurité)
+test/                           tests (node:test)
 ```
 
 **Interface** : sur grand écran, la fiche de synthèse (localisation, réseau, jauges de risque, exposition) et un explorateur JSON occupent chacun toute la hauteur, avec défilement indépendant. L'explorateur est repliable et filtrable par source, avec recherche (`/` pour y accéder, Entrée pour passer au résultat suivant), copie de la partie affichée et téléchargement du JSON complet. Sur mobile, deux onglets « Résumé » et « JSON ».
@@ -73,11 +90,11 @@ GET /api/ip?ip=2001:4860:4860::8888&nocache=1
 
 ## Sécurité
 
-- **Pas de SSRF** : seules les IP validées (`public/ip-utils.js`, le même code que la page) et hors plages privées ou réservées sont acceptées (y compris `::ffff:127.0.0.1` et `169.254.169.254`), et les URL appelées sont fixes.
+- **Pas de SSRF** : seules les IP validées (`public/js/ip-utils.js`, le même code que la page) et hors plages privées ou réservées sont acceptées (y compris `::ffff:127.0.0.1` et `169.254.169.254`), et les URL appelées sont fixes.
 - **Aucune fuite de clé** : le jeton ipinfo passe en en-tête, les erreurs renvoyées sont génériques et ne contiennent jamais d'URL.
 - **Jeton d'accès** : comparé en temps constant, accepté uniquement en en-tête, gardé côté navigateur en `sessionStorage`.
 - **Page statique** : CSP stricte (`script-src 'self'`, aucun script ni style inline, aucune ressource tierce), `frame-ancestors 'none'`, HSTS, `nosniff`, `no-referrer`.
-- **Données externes** : toujours échappées avant affichage.
+- **Données externes** : toujours échappées avant affichage (gabarit `` html`…` `` ou `textContent`).
 
 À noter : ip-api.com n'est accessible qu'en HTTP dans son offre gratuite. Le proxy l'appelle donc en clair. Ses données sont traitées comme non fiables, au même titre que celles des autres sources.
 

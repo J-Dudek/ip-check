@@ -1,7 +1,7 @@
 /* Cœur du proxy GET /api/ip?ip=8.8.8.8[&nocache=1]
    Valide l'adresse, interroge toutes les sources en parallèle (les clés d'API restent côté serveur)
    et met le résultat en cache. Sans API propre à l'hébergeur : api/ip.ts fournit les Deps. */
-import { analyse } from "../public/ip-utils.js"
+import { analyse } from "../public/js/ip-utils.js"
 import { jsonResponse } from "./http.ts"
 import { SOURCES, type SourceContext } from "./sources.ts"
 import type { Deps, SourceResult, Store } from "./types.ts"

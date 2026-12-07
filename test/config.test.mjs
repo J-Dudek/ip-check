@@ -22,7 +22,6 @@ test("CSP stricte : rien d'inline, aucune ressource tierce hors appels d'API", (
 
 test("chaque hôte appelé par le navigateur est autorisé par la CSP (connect-src)", () => {
   const connect = csp.match(/connect-src ([^;]+)/)[1].split(" ")
-  const hosts = [...read("public/app.js").matchAll(/https:\/\/([a-z0-9-]+\.[a-z0-9.-]+)/g)].map(m => m[1])
-  for (const host of hosts.filter(h => !/openstreetmap|nvd\.nist/.test(h))) // liens cliquables, pas des appels
+  for (const [, host] of read("public/js/browser-sources.js").matchAll(/https:\/\/([a-z0-9-]+\.[a-z0-9.-]+)/g))
     assert.ok(connect.includes(`https://${host}`), host)
 })
