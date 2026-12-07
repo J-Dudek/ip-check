@@ -3,14 +3,13 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { SOURCES, GROUPS } from "../public/sources-data.js"
+import { SOURCES as PROXY_SOURCES } from "../src/sources.ts"
 
-const fn = readFileSync(new URL("../src/core.ts", import.meta.url), "utf8")
+const fn = readFileSync(new URL("../src/sources.ts", import.meta.url), "utf8")
 const app = readFileSync(new URL("../public/app.js", import.meta.url), "utf8")
 const block = (src, start, end) => src.slice(src.indexOf(start), src.indexOf(end, src.indexOf(start)))
 
-// noms des sources dans le code
-// clés de premier niveau de l'objet SOURCES : "nom": …  ou  nom: …  ou  nom,  (propriété abrégée)
-const serverNames = [...block(fn, "const SOURCES", "\n}\n").matchAll(/^\s{2}("[^"]+"|[a-z_.]+)\s*[:,]/gm)].map(m => m[1].replace(/"/g, ""))
+const serverNames = Object.keys(PROXY_SOURCES)
 const browserNames = [...block(app, "const SOURCES = [", "\n]\n").matchAll(/^\s{2}\['([^']+)'/gm)].map(m => m[1])
 const documented = SOURCES.filter(s => s.group !== "browser")
 
