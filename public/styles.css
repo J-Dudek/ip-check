@@ -7,7 +7,7 @@
   --mono:var(--j6n-font-mono);
   /* coloration du JSON, lisible en clair comme en sombre */
   --c-key:var(--j6n-pine);
-  --c-str:var(--j6n-accent-strong);
+  --c-str:color-mix(in oklab,var(--j6n-success) 80%,var(--j6n-text));
   --c-num:color-mix(in oklab,var(--j6n-info) 75%,var(--j6n-text));
   --c-lit:color-mix(in oklab,var(--j6n-warning) 70%,var(--j6n-text));
 }

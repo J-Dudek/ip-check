@@ -1,3 +1,5 @@
 design-j6n (Foulée) 0.3.0 — https://github.com/J-Dudek/design-j6n (commit aa43619)
-Copie non modifiée de theme.css, fonts.css et des polices du thème « nature » (Sora, IBM Plex Mono).
+Copie non modifiée de theme.css, fonts.css et des polices du thème « moderne » (Inter, JetBrains Mono),
+activé par data-j6n-theme="moderne" sur <html>. Les polices du thème « nature » ne sont pas incluses :
+fonts.css les déclare, mais elles ne sont jamais téléchargées puisque ce thème n'est pas utilisé.
 theme.js n'est pas utilisé : la page n'a besoin d'aucun composant dynamique du design system.

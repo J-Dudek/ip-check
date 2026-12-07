@@ -20,7 +20,7 @@ code() { curl -s -o /dev/null -w "%{http_code}" "$@"; }
 check 200 "accueil /"                         code "$B/"
 check 200 "page Sources (redirection suivie)" code -L "$B/sources.html"
 check 200 "logo"                              code "$B/logo.svg"
-check 200 "police Foulée"                     code "$B/vendor/design-j6n/fonts/sora-latin-var.woff2"
+check 200 "police Foulée"                     code "$B/vendor/design-j6n/fonts/inter-latin-var.woff2"
 check 404 "_headers non exposé"               code "$B/_headers"
 check 400 "api : entrée invalide"             code "$B/api/ip?ip=pasuneip"
 check 422 "api : IP interne refusée"          code "$B/api/ip?ip=169.254.169.254"
