@@ -15,6 +15,8 @@ const env = (k: string) => Netlify.env.get(k) || ""
 const TIMEOUT_MS = 8000
 const CACHE_TTL_MS = (Number(env("CACHE_TTL_HOURS")) || 6) * 3600_000
 const UA = "ip-check/1.0"
+// À incrémenter quand le format des résultats change : les anciennes entrées du cache sont alors ignorées
+const CACHE_VERSION = 2
 const MAX_BODY = 2_000_000 // on ne garde pas plus de 2 Mo par réponse amont
 
 // Plages non routables : inutile d'interroger quoi que ce soit
@@ -202,7 +204,7 @@ export default async (req: Request, context: Context) => {
 
   // Cache
   const store = getStore("ip-check-cache")
-  const key = `ip/${ip.toLowerCase()}`
+  const key = `v${CACHE_VERSION}/ip/${ip.toLowerCase()}`
   if (url.searchParams.get("nocache") !== "1") {
     const hit = await store.getWithMetadata(key, { type: "json" })
     if (hit !== null && Number(hit.metadata.expiration) > Date.now()) {

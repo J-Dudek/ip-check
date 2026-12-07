@@ -108,7 +108,7 @@ test("cache : 2e appel servi depuis Blobs, nocache=1 le contourne", async () => 
 
 test("cache expiré -> nouvelles requêtes", async () => {
   await call("ip=8.8.4.4")
-  const e = mem.get("ip/8.8.4.4"); e.metadata.expiration = Date.now() - 1
+  const e = [...mem].find(([k]) => k.endsWith("/ip/8.8.4.4"))[1]; e.metadata.expiration = Date.now() - 1
   assert.equal((await call("ip=8.8.4.4")).cache, "MISS")
 })
 
@@ -143,4 +143,12 @@ test("VirusTotal : doublons rdap / whois retirés", async () => {
   assert.equal(r.body.sources.virustotal.data.rdap, undefined)
   assert.equal(r.body.sources.virustotal.data.whois, undefined)
   assert.equal(r.body.sources.virustotal.data.reputation, 0)
+})
+
+test("cache versionné : une entrée d'un ancien format n'est pas servie", async () => {
+  mem.set("ip/8.8.4.4", { data: { ip: "8.8.4.4", sources: { vieux: { ok: false } } }, metadata: { created: Date.now(), expiration: Date.now() + 3600_000 } })
+  const r = await call("ip=8.8.4.4")
+  assert.equal(r.cache, "MISS")
+  assert.equal(r.body.sources.vieux, undefined)
+  assert.equal(r.body.sources.shodan_internetdb.ok, true)
 })
