@@ -14,8 +14,10 @@ Les adresses privées ou réservées ne déclenchent aucune requête.
 public/                    page statique (HTML, CSS, JS, sans dépendance), logo, page Sources, _headers
 src/core.ts                proxy /api/ip : les 17 sources, validation, cache — sans API propre à un hébergeur
 worker/index.ts            adaptateur Cloudflare Workers (KV, limite de débit)
+api/ip.ts                  adaptateur Vercel Functions (Runtime Cache, limite de débit en mémoire)
 netlify/functions/ip.mts   adaptateur Netlify Functions (Blobs, limite de débit)
 wrangler.jsonc             configuration Cloudflare
+vercel.json                configuration Vercel (dossier public, durée, en-têtes de sécurité)
 test/                      tests (node:test)
 ```
 
@@ -29,7 +31,7 @@ La page appelle d'abord `/api/ip?ip=…`. Si le proxy n'est pas disponible (par 
 
 Le proxy :
 - garde les clés d'API côté serveur ;
-- met les résultats en cache (Workers KV ou Netlify Blobs, 6 h par défaut) ;
+- met les résultats en cache (Workers KV, Runtime Cache Vercel ou Netlify Blobs, 6 h par défaut) ;
 - limite le nombre de requêtes (30 par minute et par IP) ;
 - refuse toute entrée qui n'est pas une IP publique valide.
 
@@ -43,13 +45,21 @@ Au premier déploiement, Wrangler crée tout seul le namespace KV du cache. Les 
 
 En local : `npx wrangler dev`, puis `npx wrangler deploy`.
 
+### Vercel (offre Hobby, gratuite, usage personnel)
+
+**Add New → Project** → importer `J-Dudek/ip-check`, framework « Other » : tout le reste (installation, dossier `public`, durée de la fonction, en-têtes de sécurité) est dans `vercel.json`. Chaque push sur `main` redéploie.
+
+Domaine personnalisé : **Settings → Domains** → `checkip.byj6n.fr`, puis créer chez le registrar le CNAME indiqué par Vercel. Pas besoin de déplacer le DNS ; le certificat HTTPS est automatique.
+
+Le cache utilise le Runtime Cache Vercel (facturé à l'usage, partagé entre projets sur Hobby) : `IP_CHECK_RUNTIME_CACHE=off` le désactive.
+
 ### Netlify
 
 En reliant ce dépôt (aucune commande de build), ou `npx netlify deploy --prod`. Attention : sur l'offre gratuite à crédits, chaque déploiement en production consomme 15 crédits sur 300 par mois.
 
 ### Variables d'environnement (toutes optionnelles)
 
-Cloudflare : **Worker → Paramètres → Variables et secrets**, type **Secret**. Netlify : variables d'environnement avec le scope **Functions**. Voir `.env.example`.
+Cloudflare : **Worker → Paramètres → Variables et secrets**, type **Secret**. Vercel : **Settings → Environment Variables**. Netlify : variables d'environnement avec le scope **Functions**. Voir `.env.example`.
 
 | Variable | Rôle |
 |---|---|

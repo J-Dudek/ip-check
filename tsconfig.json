@@ -9,9 +9,6 @@
     "allowJs": true,
     "checkJs": false,
     "allowImportingTsExtensions": true,
-    "types": [
-      "node"
-    ],
     "lib": [
       "es2022",
       "dom"
@@ -20,6 +17,7 @@
   "include": [
     "src/**/*.ts",
     "worker/**/*.ts",
-    "netlify/functions/**/*.mts"
+    "netlify/functions/**/*.mts",
+    "api/**/*.ts"
   ]
 }
