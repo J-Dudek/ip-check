@@ -14,7 +14,6 @@ npx -y vercel@68 build --yes > build.log 2>&1 || { cat build.log; exit 1; }
 if grep -E "error TS|Error:" build.log; then echo "FAIL build vercel : erreurs ci-dessus"; exit 1; fi
 FUNC="$TMP/.vercel/output/functions/api/ip.func/api/ip.js"
 test -f "$FUNC" || { echo "FAIL fonction api/ip absente du build"; exit 1; }
-test ! -e "$TMP/.vercel/output/static/_headers" || echo "note : _headers présent en local ; exclu à l'envoi par .vercelignore"
 node --input-type=module - "$FUNC" <<'JS'
 const mod = await import(process.argv[2])
 const h = mod.default?.default ?? mod.default

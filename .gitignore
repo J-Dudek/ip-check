@@ -1,9 +1,5 @@
 node_modules/
-.netlify/
 .env
 .env.*
 !.env.example
-dist/
-.wrangler/
-.dev.vars
 .vercel/
