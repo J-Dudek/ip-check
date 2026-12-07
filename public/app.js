@@ -96,7 +96,7 @@ const rows = list => {
   const r = list.filter(([, v]) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length))
   return r.length ? '<dl>' + r.map(([k, v, cls, html]) => `<dt>${esc(k)}</dt><dd class="${cls || ''}">${html ? v : esc(Array.isArray(v) ? v.join(', ') : v)}</dd>`).join('') + '</dl>' : ''
 }
-const card = (title, body, extra = '') => body ? `<section class="card"><h2>${esc(title)}${extra}</h2>${body}</section>` : ''
+const card = (title, body, extra = '') => body ? `<section class="card j6n-card"><h2>${esc(title)}${extra}</h2>${body}</section>` : ''
 const yn = v => v === true ? 'oui' : v === false ? 'non' : v
 const flagCls = v => v === true ? 'bad' : v === false ? 'ok' : ''
 
@@ -104,17 +104,17 @@ function renderSide(s, a) {
   const t = (s && s.threat) || {}
   // en-tête
   const where = s ? [s.city, s.region, s.country].filter(Boolean).filter((x, i, arr) => arr.indexOf(x) === i).join(', ') : ''
-  const badges = [[`IPv${a.version}`], a.is_public ? ['Publique', 'ok'] : ['Non routable', 'warn']]
-  if (t.hosting_datacenter) badges.push(['Datacenter', 'warn'])
-  if (t.vpn) badges.push(['VPN', 'bad'])
-  if (t.proxy) badges.push(['Proxy', 'bad'])
-  if (t.tor_exit) badges.push(['Tor', 'bad'])
+  const badges = [[`IPv${a.version}`], a.is_public ? ['Publique', 'success'] : ['Non routable', 'warning']]
+  if (t.hosting_datacenter) badges.push(['Datacenter', 'warning'])
+  if (t.vpn) badges.push(['VPN', 'danger'])
+  if (t.proxy) badges.push(['Proxy', 'danger'])
+  if (t.tor_exit) badges.push(['Tor', 'danger'])
   if (s && s.mobile) badges.push(['Mobile'])
-  if (s && s.blacklisted && s.blacklisted.length) badges.push(['Liste noire', 'bad'])
-  if (num(t.abuseipdb_reports) && t.abuseipdb_reports > 0) badges.push([`${t.abuseipdb_reports} signalement(s)`, 'bad'])
+  if (s && s.blacklisted && s.blacklisted.length) badges.push(['Liste noire', 'danger'])
+  if (num(t.abuseipdb_reports) && t.abuseipdb_reports > 0) badges.push([`${t.abuseipdb_reports} signalement(s)`, 'danger'])
   $('#hero').innerHTML = `<div class="ip">${esc(a.canonical)}</div>
     <div class="where">${esc(flag(s && s.country_code))} ${esc(where || (a.is_public ? 'Localisation inconnue' : a.special_ranges.map(r => r.label).join(', ')))}${s && s.asn ? ' · ' + esc(s.asn) + (s.as_holder ? ' ' + esc(s.as_holder) : '') : ''}</div>
-    <div class="badges">${badges.map(([l, c]) => `<span class="badge ${c || ''}">${esc(l)}</span>`).join('')}</div>`
+    <div class="badges">${badges.map(([l, c]) => `<span class="j6n-badge${c ? ' j6n-badge--' + c : ''}">${esc(l)}</span>`).join('')}</div>`
 
   let h = ''
   if (s && a.is_public) {
@@ -126,7 +126,7 @@ function renderSide(s, a) {
       ['Préfixe annoncé', s.announced_prefix], ['Plage', s.provider_range], ['Réseau RIR', s.rir_network], ['Pays RIR', s.rir_country],
       ['Usage', s.usage_type], ['Reverse DNS', s.ptr], ['Abuse', s.abuse_contacts]]))
     // réputation : jauges + indicateurs
-    const meter = (label, v, warn, bad) => num(v) ? `<div class="meter"><span>${esc(label)}</span><span class="t"><span class="f ${v >= bad ? 'bad' : v >= warn ? 'warn' : ''}" data-w="${Math.max(2, Math.min(100, v))}"></span></span><b>${esc(v)}</b></div>` : ''
+    const meter = (label, v, warn, bad) => num(v) ? `<div class="meter"><span>${esc(label)}</span><div class="j6n-progress" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${esc(v)}"><span class="j6n-progress__bar ${v >= bad ? 'bad' : v >= warn ? 'warn' : ''}" data-w="${Math.max(2, Math.min(100, v))}"></span></div><b>${esc(v)}</b></div>` : ''
     const meters = meter('AbuseIPDB', t.abuseipdb_score, 25, 75) + meter('proxycheck', t.proxycheck_risk, 33, 66) + meter('Fraude IPQS', t.ipqs_fraud_score, 50, 85)
     const vt = num(t.virustotal_malicious) ? `${t.virustotal_malicious} malveillant · ${t.virustotal_suspicious || 0} suspect` : undefined
     const vtCls = num(t.virustotal_malicious) ? (t.virustotal_malicious + (t.virustotal_suspicious || 0) > 0 ? 'bad' : 'ok') : ''
@@ -140,17 +140,17 @@ function renderSide(s, a) {
       ['Listes noires', bl, s.blacklisted ? (s.blacklisted.length ? 'bad' : 'ok') : ''],
     ]))
     let exp = ''
-    if (s.open_ports && s.open_ports.length) exp += `<p class="sub">Ports ouverts</p><div class="tags">${s.open_ports.map(p => `<span class="tag">${esc(p)}</span>`).join('')}</div>`
+    if (s.open_ports && s.open_ports.length) exp += `<p class="sub">Ports ouverts</p><div class="tags">${s.open_ports.map(p => `<span class="j6n-badge">${esc(p)}</span>`).join('')}</div>`
     if (s.vulns && s.vulns.length) exp += `<p class="sub">CVE connues (${s.vulns.length})</p><div class="tags">${s.vulns.map(v => /^CVE-\d{4}-\d{3,}$/.test(v)
-      ? `<a class="tag bad" href="https://nvd.nist.gov/vuln/detail/${v}" target="_blank" rel="noopener noreferrer">${v}</a>` : `<span class="tag bad">${esc(v)}</span>`).join('')}</div>`
-    if (s.tags && s.tags.length) exp += `<p class="sub">Tags Shodan</p><div class="tags">${s.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>`
+      ? `<a class="j6n-badge j6n-badge--danger" href="https://nvd.nist.gov/vuln/detail/${v}" target="_blank" rel="noopener noreferrer">${v}</a>` : `<span class="j6n-badge j6n-badge--danger">${esc(v)}</span>`).join('')}</div>`
+    if (s.tags && s.tags.length) exp += `<p class="sub">Tags Shodan</p><div class="tags">${s.tags.map(x => `<span class="j6n-badge">${esc(x)}</span>`).join('')}</div>`
     h += card('Exposition', exp || '<p class="empty">Aucun port ni CVE connu pour cette IP.</p>')
   }
   h += card('Adresse', rows([['Forme courte', a.canonical, 'mono'], ['Forme longue', a.expanded, 'mono'], ['Entier', a.integer, 'mono'], ['Hexadécimal', a.hex, 'mono'],
     ['Binaire', a.binary, 'mono'], ['Nom PTR', a.reverse_pointer, 'mono'], ['Classe', a.historic_class], ['Plages', a.special_ranges.map(r => `${r.label} (${r.cidr})`)]]))
   $('#sum').innerHTML = h
   // largeur des jauges via le CSSOM (les attributs style inline sont bloqués par la CSP)
-  for (const f of document.querySelectorAll('#sum .f[data-w]')) f.style.width = f.dataset.w + '%'
+  for (const f of document.querySelectorAll('#sum .j6n-progress__bar[data-w]')) f.style.setProperty('--j6n-value', f.dataset.w + '%')
 }
 
 function setSrc(name, st, txt, tip) {

@@ -8,16 +8,19 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="vendor/design-j6n/fonts/sora-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/design-j6n/fonts.css">
+<link rel="stylesheet" href="vendor/design-j6n/theme.css">
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="sources-page.js"></script>
 </head>
 <body class="page">
 
-<header class="bar">
-  <a class="brand" href="./"><img src="logo.svg" alt="" width="36" height="36"><span>IP <b>Check</b></span></a>
-  <nav class="nav" aria-label="Navigation">
-    <a href="./">Analyser une IP</a>
-    <a href="sources.html" aria-current="page">Sources</a>
+<header class="bar j6n-header">
+  <a class="j6n-brand" href="./"><img class="j6n-brand__logo" src="logo.svg" alt="" width="36" height="36"><span>IP <b>Check</b></span></a>
+  <nav class="j6n-nav" aria-label="Navigation">
+    <a class="j6n-nav__link" href="./">Analyser une IP</a>
+    <a class="j6n-nav__link" href="sources.html" aria-current="page">Sources</a>
   </nav>
 </header>
 
@@ -36,7 +39,7 @@
     </ol>
   </section>
 
-  <section class="card privacy">
+  <section class="card j6n-card privacy">
     <h2>Ce qui est envoyé</h2>
     <ul>
       <li>Seulement l'adresse analysée, à chaque service ci-dessous. Ces services voient donc quelles IP tu consultes.</li>
@@ -47,12 +50,17 @@
     </ul>
   </section>
 
-  <section class="lastrun card" id="lastrun" hidden></section>
+  <section class="lastrun card j6n-card" id="lastrun" hidden></section>
 
   <nav class="chips groups" id="groups" aria-label="Catégories"></nav>
   <div id="list"></div>
   <p class="foot">Quotas indicatifs : ils évoluent, la documentation de chaque service fait foi.</p>
 </main>
+
+<footer class="site-foot">
+  <nav aria-label="Pied de page"><span>IP Check</span><a href="sources.html">Sources et appels</a><a href="https://github.com/J-Dudek/ip-check" rel="noopener">Code source</a><a href="https://design.byj6n.fr/" rel="noopener">Design Foulée</a></nav>
+  <p class="sig">Conçu par <a href="https://me.byj6n.fr/" rel="author">Julien Dudek</a>, développeur et coureur.</p>
+</footer>
 
 </body>
 </html>

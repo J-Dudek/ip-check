@@ -18,6 +18,8 @@ test/                   tests (node:test)
 
 **Interface** : sur grand écran, la fiche de synthèse (localisation, réseau, jauges de risque, exposition) et un explorateur JSON occupent chacun toute la hauteur, avec défilement indépendant. L'explorateur est repliable et filtrable par source, avec recherche (`/` pour y accéder, Entrée pour passer au résultat suivant), copie de la partie affichée et téléchargement du JSON complet. Sur mobile, deux onglets « Résumé » et « JSON ».
 
+**Design** : [Foulée](https://design.byj6n.fr/) ([design-j6n](https://github.com/J-Dudek/design-j6n) 0.3.0, thème « nature »), copié tel quel dans `public/vendor/design-j6n/` avec ses polices auto-hébergées (Sora, IBM Plex Mono) : aucune ressource tierce n'est chargée.
+
 La page **Sources** (`/sources.html`) détaille chaque appel : requête exacte, données récupérées, clé nécessaire, quota et mode (proxy ou navigateur). Elle affiche aussi le statut de chaque appel lors de ta dernière analyse. Un test vérifie qu'elle reste alignée avec le code.
 
 La page appelle d'abord `/api/ip?ip=…`. Si le proxy n'est pas disponible (par exemple si la page est hébergée seule), elle interroge directement depuis le navigateur les sources gratuites qui le permettent.

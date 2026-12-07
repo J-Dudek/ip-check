@@ -1,0 +1,3 @@
+design-j6n (Foulée) 0.3.0 — https://github.com/J-Dudek/design-j6n (commit aa43619)
+Copie non modifiée de theme.css, fonts.css et des polices du thème « nature » (Sora, IBM Plex Mono).
+theme.js n'est pas utilisé : la page n'a besoin d'aucun composant dynamique du design system.
