@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sources et appels — IP Check</title>
+<meta name="description" content="Les sources interrogées par IP Check, les requêtes exactes envoyées et les données récupérées.">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="sources-page.js"></script>
+</head>
+<body class="page">
+
+<header class="bar">
+  <a class="brand" href="./"><img src="logo.svg" alt="" width="36" height="36"><span>IP <b>Check</b></span></a>
+  <nav class="nav" aria-label="Navigation">
+    <a href="./">Analyser une IP</a>
+    <a href="sources.html" aria-current="page">Sources</a>
+  </nav>
+</header>
+
+<main class="doc">
+  <section class="doc-head">
+    <h1>Sources et appels</h1>
+    <p>Pour chaque analyse, IP Check interroge jusqu'à 17 services publics. Voici chaque requête envoyée, ce qu'elle rapporte et ce qu'elle demande comme clé. Rien d'autre que l'adresse analysée n'est transmis.</p>
+  </section>
+
+  <section class="flow" aria-label="Déroulé d'une analyse">
+    <ol>
+      <li><b>Analyse locale</b><span>Dans ton navigateur, sans aucun appel : version, formes de l'adresse, plages privées ou réservées. Une IP non routable s'arrête ici.</span></li>
+      <li><b>Proxy <code>/api/ip</code></b><span>Le serveur lance les 17 appels en parallèle, 8 s maximum chacun. Les clés d'API restent côté serveur. Résultat gardé 6 h en cache, 30 requêtes par minute et par IP.</span></li>
+      <li><b>Repli navigateur</b><span>Si le proxy n'est pas déployé, la page appelle elle-même les 10 sources gratuites qui l'autorisent (CORS).</span></li>
+      <li><b>Synthèse</b><span>Les réponses brutes sont assemblées dans le JSON, et une fiche de synthèse en est tirée.</span></li>
+    </ol>
+  </section>
+
+  <section class="card privacy">
+    <h2>Ce qui est envoyé</h2>
+    <ul>
+      <li>Seulement l'adresse analysée, à chaque service ci-dessous. Ces services voient donc quelles IP tu consultes.</li>
+      <li>En mode proxy, c'est le serveur Netlify qui appelle les services : ils voient son adresse, pas la tienne.</li>
+      <li>En mode navigateur, c'est ton navigateur qui les appelle directement.</li>
+      <li>La liste Tor est téléchargée en entier puis comparée sur le serveur : l'IP n'est pas envoyée au projet Tor.</li>
+      <li>Les clés d'API sont dans les variables d'environnement Netlify et ne sont jamais renvoyées à la page.</li>
+    </ul>
+  </section>
+
+  <section class="lastrun card" id="lastrun" hidden></section>
+
+  <nav class="chips groups" id="groups" aria-label="Catégories"></nav>
+  <div id="list"></div>
+  <p class="foot">Quotas indicatifs : ils évoluent, la documentation de chaque service fait foi.</p>
+</main>
+
+</body>
+</html>

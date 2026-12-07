@@ -366,6 +366,12 @@ async function run(raw) {
     result.query.duration_ms = Date.now() - t0
     renderSide(result.summary, a); countSrc(result.sources); show(result)
     try { localStorage.setItem('ipcheck:last', raw) } catch {}
+    // statut de chaque appel, pour la page « Sources » (sans les données)
+    try {
+      const st = {}
+      for (const [n, r] of Object.entries(result.sources)) st[n] = { ok: !!r.ok, skipped: r.skipped ? true : undefined, http_status: r.http_status, ms: r.ms, error: r.error }
+      sessionStorage.setItem('ipcheck:lastrun', JSON.stringify({ ip: a.canonical, at: new Date().toISOString(), mode: result.mode, cache: !!(result.proxy && result.proxy.cache && result.proxy.cache.hit), sources: st }))
+    } catch {}
     history.replaceState(null, '', '#' + encodeURIComponent(raw))
   } finally { if (id === runId) $('#go').disabled = false }
 }

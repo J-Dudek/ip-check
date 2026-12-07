@@ -11,12 +11,14 @@ Les adresses privées ou réservées ne déclenchent aucune requête.
 ## Fonctionnement
 
 ```
-public/                 page statique (HTML, CSS, JS, sans dépendance)
+public/                 page statique (HTML, CSS, JS, sans dépendance), logo et page Sources
 netlify/functions/ip.mts  proxy /api/ip : interroge les 17 sources côté serveur
 test/                   tests (node:test)
 ```
 
 **Interface** : sur grand écran, la fiche de synthèse (localisation, réseau, jauges de risque, exposition) et un explorateur JSON occupent chacun toute la hauteur, avec défilement indépendant. L'explorateur est repliable et filtrable par source, avec recherche (`/` pour y accéder, Entrée pour passer au résultat suivant), copie de la partie affichée et téléchargement du JSON complet. Sur mobile, deux onglets « Résumé » et « JSON ».
+
+La page **Sources** (`/sources.html`) détaille chaque appel : requête exacte, données récupérées, clé nécessaire, quota et mode (proxy ou navigateur). Elle affiche aussi le statut de chaque appel lors de ta dernière analyse. Un test vérifie qu'elle reste alignée avec le code.
 
 La page appelle d'abord `/api/ip?ip=…`. Si le proxy n'est pas disponible (par exemple si la page est hébergée seule), elle interroge directement depuis le navigateur les sources gratuites qui le permettent.
 
